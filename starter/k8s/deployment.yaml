@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docscan
+  namespace: docscan-tp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: docscan
+  template:
+    metadata:
+      labels:
+        app: docscan
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: docscan
+          image: docscan:TP-7F3K
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8734
+          env:
+            - name: MODEL_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: docscan-config
+                  key: MODEL_NAME
+            - name: RELEASE_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: docscan-config
+                  key: RELEASE_ID
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 96Mi
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5

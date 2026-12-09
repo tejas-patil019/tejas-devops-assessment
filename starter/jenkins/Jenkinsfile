@@ -1,0 +1,37 @@
+pipeline {
+  agent any
+
+  environment {
+    REGISTRY          = 'localhost:5000'
+    IMAGE             = 'docscan'
+    REGISTRY_USER     = 'admin'
+    REGISTRY_PASSWORD = 'Admin@123'
+  }
+
+  stages {
+    stage('Build') {
+      steps {
+        sh 'docker build -t $REGISTRY/$IMAGE:latest ./app'
+      }
+    }
+
+    stage('Push') {
+      steps {
+        sh "docker login $REGISTRY -u ${REGISTRY_USER} -p ${REGISTRY_PASSWORD}"
+        sh 'docker push $REGISTRY/$IMAGE:latest'
+      }
+    }
+
+    stage('Security Scan') {
+      steps {
+        sh 'trivy image --severity HIGH,CRITICAL $REGISTRY/$IMAGE:latest || true'
+      }
+    }
+
+    stage('Deploy') {
+      steps {
+        sh 'kubectl apply -f k8s/'
+      }
+    }
+  }
+}

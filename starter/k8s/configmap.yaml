@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: docscan-config
+  namespace: docscan-tp
+data:
+  model_name: grounding-stub
+  RELEASE_ID: TP-7F3K9
