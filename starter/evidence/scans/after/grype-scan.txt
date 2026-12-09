@@ -1,20 +1,19 @@
 NAME           INSTALLED  FIXED IN  TYPE    VULNERABILITY    SEVERITY    EPSS         RISK   
 sqlite-libs    3.54.1-r0            apk     CVE-2026-119586  High        1.6% (76th)  1.2    
-python         3.13.18    3.16.0    binary  CVE-2026-107784  Medium      1.2% (69th)  0.7    
-python         3.13.18    3.15.0a6  binary  CVE-2025-15367   Medium      0.4% (33rd)  0.2    
+python         3.15.3     3.16.0    binary  CVE-2026-107784  Medium      1.2% (69th)  0.7    
 busybox        1.38.0-r9            apk     CVE-2026-38754   High        0.2% (15th)  0.2    
 busybox-binsh  1.38.0-r9            apk     CVE-2026-38754   High        0.2% (15th)  0.2    
 ssl_client     1.38.0-r9            apk     CVE-2026-38754   High        0.2% (15th)  0.2    
-python         3.13.18    3.16.0a2  binary  CVE-2026-124249  Medium      0.3% (19th)  0.1    
-python         3.13.18    3.16.0    binary  CVE-2026-116566  Medium      0.3% (18th)  0.1    
+python         3.15.3     3.16.0a2  binary  CVE-2026-124249  Medium      0.3% (19th)  0.1    
+python         3.15.3     3.16.0    binary  CVE-2026-116566  Medium      0.3% (18th)  0.1    
 busybox        1.38.0-r9            apk     CVE-2026-38755   High        0.2% (11th)  0.1    
 busybox-binsh  1.38.0-r9            apk     CVE-2026-38755   High        0.2% (11th)  0.1    
 ssl_client     1.38.0-r9            apk     CVE-2026-38755   High        0.2% (11th)  0.1    
-python         3.13.18    3.16.0    binary  CVE-2026-115559  Medium      0.2% (10th)  0.1    
-python         3.13.18    3.16.0    binary  CVE-2026-16052   Low         0.4% (33rd)  < 0.1  
+python         3.15.3     3.16.0    binary  CVE-2026-115559  Medium      0.2% (10th)  0.1    
+python         3.15.3     3.16.0    binary  CVE-2026-16052   Low         0.4% (33rd)  < 0.1  
 busybox        1.38.0-r9            apk     CVE-2026-38753   High        0.1% (3rd)   < 0.1  
 busybox-binsh  1.38.0-r9            apk     CVE-2026-38753   High        0.1% (3rd)   < 0.1  
 ssl_client     1.38.0-r9            apk     CVE-2026-38753   High        0.1% (3rd)   < 0.1  
-python         3.13.18    3.16.0    binary  CVE-2026-103995  Low         0.4% (35th)  < 0.1  
-python         3.13.18    3.16.0    binary  CVE-2026-115791  Medium      0.2% (5th)   < 0.1  
-python         3.13.18    3.16.0a2  binary  CVE-2026-19552   Negligible  0.3% (23rd)  < 0.1
+python         3.15.3     3.16.0    binary  CVE-2026-103995  Low         0.4% (35th)  < 0.1  
+python         3.15.3     3.16.0    binary  CVE-2026-115791  Medium      0.2% (5th)   < 0.1  
+python         3.15.3     3.16.0a2  binary  CVE-2026-19552   Negligible  0.3% (23rd)  < 0.1

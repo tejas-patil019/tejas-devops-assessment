@@ -1,4 +1,4 @@
-FROM python:3.13-alpine
+FROM python:3.15.3-alpine3.25
 
 RUN apk update && apk upgrade --no-cache
 
