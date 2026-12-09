@@ -1,0 +1,14 @@
+=== Container Runtime User ===
+uid=100(appuser) gid=101(appgroup) groups=101(appgroup)
+=== Docker Configured User ===
+appuser
+=== Application Endpoints ===
+/health
+{"status":"ok"}
+
+/ready
+{"model":"docscan-model","status":"ready"}
+
+/version
+{"model":"docscan-model","release":"TP-7F3K9"}
+
