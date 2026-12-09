@@ -1,14 +1,26 @@
-FROM python:3.9
+FROM python:3.13-alpine
+
+RUN apk update && apk upgrade --no-cache
 
 WORKDIR /app
 
-ENV API_TOKEN=docscan-local-token-not-real
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
 
-COPY . .
+COPY requirements.txt .
 
-RUN apt-get update && apt-get install -y curl vim net-tools
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip setuptools==84.1.0 wheel \
+    && pip install --no-cache-dir -r requirements.txt
 
-EXPOSE 5000
+COPY app.py .
 
-CMD gunicorn --workers 1 --threads 4 --timeout 60 -b 0.0.0.0:8734 app:app
+RUN addgroup -S appgroup \
+    && adduser -S appuser -G appgroup \
+    && chown -R appuser:appgroup /app
+
+USER appuser
+
+EXPOSE 3000
+
+CMD ["gunicorn", "--workers", "1", "--threads", "4", "--timeout", "60", "--bind", "0.0.0.0:3000", "app:app"]
