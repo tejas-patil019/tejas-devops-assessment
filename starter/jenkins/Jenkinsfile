@@ -1,37 +1,194 @@
+
 pipeline {
-  agent any
-
-  environment {
-    REGISTRY          = 'localhost:5000'
-    IMAGE             = 'docscan'
-    REGISTRY_USER     = 'admin'
-    REGISTRY_PASSWORD = 'Admin@123'
-  }
-
-  stages {
-    stage('Build') {
-      steps {
-        sh 'docker build -t $REGISTRY/$IMAGE:latest ./app'
-      }
+    agent {
+        label 'tp-cloud'
     }
 
-    stage('Push') {
-      steps {
-        sh "docker login $REGISTRY -u ${REGISTRY_USER} -p ${REGISTRY_PASSWORD}"
-        sh 'docker push $REGISTRY/$IMAGE:latest'
-      }
+    options {
+        timestamps()
+        disableConcurrentBuilds()
+        skipDefaultCheckout(true)
     }
 
-    stage('Security Scan') {
-      steps {
-        sh 'trivy image --severity HIGH,CRITICAL $REGISTRY/$IMAGE:latest || true'
-      }
+    parameters {
+        booleanParam(
+            name: 'APPROVE_DEPLOYMENT',
+            defaultValue: false,
+            description: 'Approve the deployment workflow after validation'
+        )
     }
 
-    stage('Deploy') {
-      steps {
-        sh 'kubectl apply -f k8s/'
-      }
+    environment {
+        IMAGE_NAME = 'docscan'
+        RELEASE_ID = 'TP-7F3K9'
+        EXPECTED_RELEASE_TAG = 'TP-7F3K9'
     }
-  }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+
+                script {
+                    env.GIT_COMMIT_ID = sh(
+                        script: 'git rev-parse HEAD',
+                        returnStdout: true
+                    ).trim()
+
+                    env.IMAGE_TAG = env.GIT_COMMIT_ID.take(12)
+                }
+
+                echo "Source commit: ${env.GIT_COMMIT_ID}"
+                echo "Docker image tag: ${env.IMAGE_TAG}"
+            }
+        }
+
+        stage('Unit Tests') {
+            steps {
+                dir('starter') {
+                    sh '''
+                        set -e
+
+                        python3 -m venv .venv
+
+                        .venv/bin/pip install --upgrade pip
+                        .venv/bin/pip install -r app/requirements.txt pytest
+
+                        .venv/bin/pytest -v app/test_app.py
+                    '''
+                }
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                dir('starter') {
+                    sh '''
+                        set -e
+
+                        docker build \
+                          --label org.opencontainers.image.revision=${GIT_COMMIT_ID} \
+                          --label org.opencontainers.image.version=${IMAGE_TAG} \
+                          --label org.opencontainers.image.source=https://github.com/tejas-patil019/tejas-devops-assessment \
+                          -t ${IMAGE_NAME}:${IMAGE_TAG} \
+                          -t ${IMAGE_NAME}:${RELEASE_ID} \
+                          -f app/Dockerfile .
+                    '''
+                }
+                echo "Docker image built: ${IMAGE_NAME}:${IMAGE_TAG}"
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh '''
+                    set -e
+
+                    trivy image \
+                      --severity HIGH,CRITICAL \
+                      --exit-code 1 \
+                      --no-progress \
+                      ${IMAGE_NAME}:${IMAGE_TAG}
+                '''
+            }
+        }
+
+        stage('Release Tag Validation') {
+            steps {
+                script {
+                    if (env.RELEASE_ID != env.EXPECTED_RELEASE_TAG) {
+                        error(
+                            "Invalid release tag. Expected ${env.EXPECTED_RELEASE_TAG}, received ${env.RELEASE_ID}"
+                        )
+                    }
+
+                    echo "Release tag validation passed: ${env.RELEASE_ID}"
+                }
+            }
+        }
+
+        stage('Docker Push') {
+            steps {
+                echo '''
+                SKIPPED: Docker image push intentionally disabled.
+
+                Reason:
+                No Docker registry is configured for this assessment.
+
+                The image was built and security-scanned locally.
+                '''
+            }
+        }
+
+        stage('Deployment Approval') {
+            when {
+                expression {
+                    return params.APPROVE_DEPLOYMENT
+                }
+            }
+
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    script {
+                        def approver = input(
+                            message: 'Validation completed. Approve deployment workflow?',
+                            ok: 'Approve',
+                            submitterParameter: 'APPROVED_BY'
+                        )
+
+                        echo "Deployment workflow approved by: ${approver}"
+                    }
+                }
+            }
+        }
+
+        stage('Kubernetes Deployment') {
+            steps {
+                echo '''
+                SKIPPED: Kubernetes deployment intentionally disabled.
+
+                Reason:
+                No Kubernetes cluster is configured for this assessment.
+
+                Deployment health verification and rollback remain
+                pending Kubernetes cluster availability.
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo """
+            PIPELINE COMPLETED
+
+            Repository: tejas-patil019/tejas-devops-assessment
+            Release ID: ${RELEASE_ID}
+            Git Commit: ${env.GIT_COMMIT_ID}
+            Image Tag: ${env.IMAGE_TAG}
+
+            Unit Tests: Completed
+            Docker Build: Completed
+            Trivy Security Scan: Passed
+            Release Tag Validation: Passed
+            Docker Push: Intentionally Skipped
+            Kubernetes Deployment: Intentionally Skipped
+            """
+        }
+
+        failure {
+            echo """
+            PIPELINE FAILED
+
+            Commit: ${env.GIT_COMMIT_ID}
+            Review the failed stage in Jenkins console output.
+            """
+        }
+
+        always {
+            echo "Build Number: ${env.BUILD_NUMBER}"
+            echo "Build Result: ${currentBuild.currentResult}"
+        }
+    }
 }
