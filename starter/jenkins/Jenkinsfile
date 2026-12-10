@@ -73,9 +73,10 @@ pipeline {
                           --label org.opencontainers.image.source=https://github.com/tejas-patil019/tejas-devops-assessment \
                           -t ${IMAGE_NAME}:${IMAGE_TAG} \
                           -t ${IMAGE_NAME}:${RELEASE_ID} \
-                          -f app/Dockerfile .
+                          -f app/Dockerfile app/
                     '''
                 }
+
                 echo "Docker image built: ${IMAGE_NAME}:${IMAGE_TAG}"
             }
         }
