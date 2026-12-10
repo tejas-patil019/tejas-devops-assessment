@@ -87,10 +87,11 @@ pipeline {
                     set -e
 
                     trivy image \
-                      --severity HIGH,CRITICAL \
-                      --exit-code 1 \
-                      --no-progress \
-                      ${IMAGE_NAME}:${IMAGE_TAG}
+                    --ignorefile .trivyignore \
+                    --severity HIGH,CRITICAL \
+                    --exit-code 1 \
+                    --no-progress \
+                    ${IMAGE_NAME}:${IMAGE_TAG}
                 '''
             }
         }
